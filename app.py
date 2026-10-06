@@ -17,9 +17,24 @@ try:
     import ollama
     import streamlit as st
 except ImportError as err:
+    try:
+        from streamlit.runtime import exists as st_runtime_exists
+        if st_runtime_exists():
+            import streamlit as st
+            st.error(
+                f"### ⚠️ Missing Dependency: {err}\n\n"
+                "Streamlit was started using system Python where project dependencies are not installed.\n\n"
+                "**To run correctly, please use:**\n"
+                "- Double-click `run.bat` (Recommended)\n"
+                "- Or run: `.\\venv\\Scripts\\streamlit.exe run app.py`"
+            )
+            st.stop()
+    except Exception:
+        pass
+
     if VENV_STREAMLIT.exists():
         import subprocess
-        print(f"\n[*] Missing dependency ({err}). Re-launching with project virtual environment: {VENV_STREAMLIT}")
+        print(f"\n[*] Missing dependency ({err}). Launching with project virtual environment: {VENV_STREAMLIT}")
         sys.exit(subprocess.call([str(VENV_STREAMLIT), "run", str(Path(__file__).resolve())]))
     else:
         print(f"\n[!] Missing dependency: {err}")
